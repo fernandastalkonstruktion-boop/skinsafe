@@ -1094,3 +1094,4 @@ body.on-profile #skin .profile-card.pref { display: block; }
 .buy-row.out { opacity: 0.6; }
 .buy-more { margin: 4px 0 0; font-size: 11px; }
 .buy-more a { color: var(--accent); }
+.cam-card .cam-card-alt { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; margin-left: 8px; }

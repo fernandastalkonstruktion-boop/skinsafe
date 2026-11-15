@@ -295,7 +295,7 @@
         .then(function (j) {
           return (j.products || []).map(function (p) {
             return {
-              code: p.barcode || "", brand: p.brand, name: p.name, image: p.image || "", ingredientsText: p.ingredients,
+              code: p.barcode || "", codes: p.barcodes || [], brand: p.brand, name: p.name, image: p.image || "", ingredientsText: p.ingredients,
               shop: true, partial: !!p.partial, form: p.form || "", pack: p.pack || "", kind: p.kind || "", note: p.note || "", source: p.source,
               hay: flat(p.brand + " " + p.name + " " + (p.aliases || []).join(" "))
             };
@@ -310,7 +310,7 @@
     byCode: function (code) {
       var tries = candidates(String(code));
       return loadShop().then(function (list) {
-        for (var i = 0; i < list.length; i++) if (list[i].code && tries.indexOf(list[i].code) > -1) return list[i];
+        for (var i = 0; i < list.length; i++) if ((list[i].code && tries.indexOf(list[i].code) > -1) || list[i].codes.some(function (c) { return tries.indexOf(c) > -1; })) return list[i];
         return null;
       });
     },

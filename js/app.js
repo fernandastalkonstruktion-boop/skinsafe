@@ -1786,7 +1786,7 @@
       scanner = s;
       s.start(
         { facingMode: "environment" },
-        { fps: 10, videoConstraints: { facingMode: "environment", width: { ideal: 2560 }, height: { ideal: 1440 } } },
+        { fps: 10, videoConstraints: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } } },
         onDecoded,
         function () {}
       ).then(function () {
@@ -1864,8 +1864,12 @@
       } else {
         showCard('<p class="cam-card-note"><strong>' + esc(code) + "</strong> " +
           (r.state === "missing" ? "isn't in our database yet." : "is in the database but has no ingredient list yet.") + (scanCtx ? " Try Product mode, or search for it by name." : "") + "</p>" +
-          (scanCtx ? "" : '<button type="button" class="primary small" id="cam-card-add">' + ic("camera") + "Add it with a photo</button>"));
-        if (!scanCtx) el("cam-card-add").addEventListener("click", function () { closeCam(); applyResolved(r, code); });
+          (scanCtx ? "" : '<button type="button" class="primary small" id="cam-card-name">' + ic("search") + "Find it by name</button>" +
+            '<button type="button" class="primary small cam-card-alt" id="cam-card-add">' + ic("camera") + "Add it with a photo</button>"));
+        if (!scanCtx) {
+          el("cam-card-add").addEventListener("click", function () { closeCam(); applyResolved(r, code); });
+          el("cam-card-name").addEventListener("click", function () { closeCam().then(function () { linkByName(code, r.p); }); });
+        }
       }
     });
   }
@@ -1945,7 +1949,7 @@
 
   // ---- Barcode reader for blurry, hand-held codes (js/barcode.js, in a web worker) next to the scanner library ----
   // The library needs a sharp, flat picture; a code held close to the lens is out of focus. This reader fits the whole code to what it sees.
-  var BARCODE_FAR = "Not reading? Move the phone back about a hand's length and hold it still, facing the code. Too close and it can't focus";
+  var BARCODE_FAR = "Not reading? Hold the phone about 20 cm (8 in) away, still and facing the code. Too close and it can't focus";
   var bc = { timer: null, worker: null, busy: false, id: 0, since: 0, n: 0, waiting: {} };
   function bcWorker() {
     if (bc.worker !== null) return bc.worker || null;   // null = not started yet, false = not possible here
@@ -2519,6 +2523,20 @@
   }
 
   // Unknown barcode: pick the same product from our list and remember the barcode on this phone.
+  // From the camera: open an empty search so the person types the name; the product they tap keeps this barcode on this phone.
+  function linkByName(code, known) {
+    pending = { code: code, brand: (known && known.brand) || "", name: (known && known.name) || "", image: "" };
+    var guess = [pending.brand, pending.name].filter(Boolean).join(" ");
+    if (guess) { findForBarcode(guess); return; }
+    linking = { code: code };
+    lastResults = null; cameFrom = "home";
+    el("results-q").value = "";
+    el("results-title").textContent = "Find your product";
+    el("results-sub").textContent = "Type the brand and one product word. Tap yours and this phone will remember barcode " + code + " for it.";
+    el("results-list").innerHTML = "";
+    show("results");
+    setTimeout(function () { el("results-q").focus(); }, 50);
+  }
   function findForBarcode(raw) {
     var q = String(raw || "").trim();
     if (q.length < 2 || !pending || !pending.code) return;
