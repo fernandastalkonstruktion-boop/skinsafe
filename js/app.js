@@ -712,7 +712,8 @@
       { name: "Sephora México", row: e.s, url: e.s ? "https://www.sephora.com.mx/products-" + e.s[3] + ".html" : "" },
       { name: "Euphoria", row: e.e, url: e.e ? "https://euphoria.com.mx/products/" + e.e[3] : "" },
       { name: "Sally Beauty", row: e.y, url: e.y ? "https://www.sallymexico.com/" + e.y[3] + "/p" : "" },
-      { name: "Costco", row: e.c, url: e.c ? "https://www.costco.com.mx" + e.c[3] : "" }
+      { name: "Costco", row: e.c, url: e.c ? "https://www.costco.com.mx" + e.c[3] : "" },
+      { name: "Farmacia San Pablo", row: e.p, url: e.p ? "https://www.farmaciasanpablo.com.mx" + e.p[3] : "", listed: true }
     ].sort(function (a, b) { return (a.row ? a.row[0] : 1e9) - (b.row ? b.row[0] : 1e9); });
   }
   // "Lowest" only when another store sells the SAME size: the cheapest in-stock price among the stores that share a size with another store.
@@ -729,7 +730,7 @@
   function storeRowHtml(x, hasData, best) {
     var link = function (url, label) { return '<a class="store-go" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + label + ic("external") + "</a>"; };
     if (!x.row) return '<div class="store-row none"><span class="store-name">' + x.name + '</span><span class="store-none">' + (hasData ? "We didn’t find it here" : "Prices didn’t load") + "</span></div>";
-    var r = x.row, sub = (r[2] ? "In stock" : "Out of stock") + (r[4] ? " · " + esc(r[4]) : "");
+    var r = x.row, sub = (x.listed ? "Listed price" : r[2] ? "In stock" : "Out of stock") + (r[4] ? " · " + esc(r[4]) : "");
     return '<div class="store-row' + "" + (r[2] ? "" : " out") + (best === x ? " best" : "") + '">' +
       '<span class="store-name">' + '<span class="store-nm">' + x.name + (best === x ? '<span class="tag ok">Lowest</span>' : "") + '</span><span class="store-sub">' + sub + "</span></span>" +
       '<span class="store-price"><b>' + money(r[0]) + "</b>" + (r[1] ? "<s>" + money(r[1]) + "</s>" : "") + "</span>" + link(x.url, "View") + "</div>";
@@ -810,7 +811,7 @@
       var more = favs.filter(function (x) { return !have[x.id]; }).length, b = el("shop-addfavs");
       b.hidden = !more;
       b.textContent = "Add my " + (more === 1 ? "favorite" : more + " favorites") + " to the wishlist";
-      el("shop-note").lastElementChild.textContent = (data && data.asOf ? "Prices are what Sephora México, Euphoria and Sally Beauty listed on " + niceDate(data.asOf) + ". Stores change them often and sizes can differ, so confirm in the store. " : "We could not load the prices, so only the store links work. ") +
+      el("shop-note").lastElementChild.textContent = (data && data.asOf ? "Prices are what Sephora México, Euphoria, Sally Beauty, Costco and Farmacia San Pablo listed (San Pablo on 11 Dec 2026; the others on " + niceDate(data.asOf) + "). Stores change them often and sizes can differ, so confirm in the store. " : "We could not load the prices, so only the store links work. ") +
         "We never estimate a price: where you see none, the store did not list it or we could not match the product with certainty.";
     });
   }
